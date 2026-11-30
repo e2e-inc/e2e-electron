@@ -9,6 +9,13 @@ describe('slack clone', () => {
     await expect(screen.getByText('Welcome to the new workspace, everyone! 🎉')).toBeVisible();
   });
 
+  test('shows the unread mention count in the window title', async ({ app, screen, electron }) => {
+    await app.open();
+    await expect(screen.getByTestId('channel-title')).toHaveText('#general');
+
+    await expect(electron).toHaveTitle('(3) e2e hq');
+  });
+
   test('sends a message to the open channel', async ({ app, screen }) => {
     await app.open();
     await expect(screen.getByTestId('channel-title')).toHaveText('#general');

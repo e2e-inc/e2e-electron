@@ -63,7 +63,7 @@ function createWindow() {
     height: 820,
     minWidth: 900,
     minHeight: 560,
-    title: 'Slack Clone',
+    title: 'e2e hq',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#000000' : '#ffffff',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 16, y: 16 },

@@ -134,7 +134,7 @@ function renderSidebar() {
   const dmsRail = $('[data-rail="dms"]');
   dmsRail.classList.toggle('has-badge', totalMentions > 0);
   dmsRail.dataset.badge = totalMentions > 9 ? '9+' : String(totalMentions);
-  document.title = totalMentions > 0 ? `(${totalMentions}) Slack Clone` : 'Slack Clone';
+  document.title = totalMentions > 0 ? `(${totalMentions}) e2e hq` : 'e2e hq';
 }
 
 function lockIcon() {
