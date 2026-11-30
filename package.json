@@ -1,0 +1,19 @@
+{
+  "name": "e2e-electron",
+  "productName": "Slack Clone",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test:e2e": "e2e run"
+  },
+  "devDependencies": {
+    "ai": "^7.0.0",
+    "e2e": "^0.25.0",
+    "electron": "^45.5.0",
+    "zod": "^4.1.8"
+  }
+}
