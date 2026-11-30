@@ -11,9 +11,10 @@
     "test:e2e": "e2e run"
   },
   "devDependencies": {
-    "@e2e-dev/electron": "0.0.1-nightly-20261130030410",
+    "@e2e-dev/core": "^0.26.0",
+    "@e2e-dev/electron": "^0.1.0",
     "ai": "^7.0.0",
-    "e2e": "0.26.0-nightly-20261130030410",
+    "e2e": "^0.26.0",
     "electron": "^45.5.0",
     "zod": "^4.1.8"
   }
