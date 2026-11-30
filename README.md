@@ -11,6 +11,29 @@ npm install
 npm start
 ```
 
+It runs on macOS, Windows, and Linux.
+
+## Test it
+
+The end-to-end tests use [e2e](https://e2e.com) with the [Electron engine](https://e2e.com/docs/electron). It launches the app, drives its window, and quits it after each test:
+
+```sh
+npx e2e run
+```
+
+- `tests/slack.e2e.ts` uses locators only, so it needs no model.
+- `tests/agent.e2e.ts` uses an agent step. It runs when `AI_GATEWAY_API_KEY` is set, and is skipped otherwise.
+
+The config turns off the simulated activity (see below), so every run sees the same screens.
+
+Electron support in e2e is experimental, so `@e2e-dev/electron` is pinned to an exact version.
+
+### On Windows
+
+You need Node.js 22.22 or newer. On a clean Windows install, also install the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) for your CPU (x64 or ARM64). The `electron` package needs it to unpack its binary. Without it, `npm start` and `npx e2e run` fail with `Cannot find native binding`.
+
+In PowerShell, if running scripts is disabled, use `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
+
 ## What's inside
 
 - `src/main/main.js`: creates the window and connects the mock backend to IPC.
@@ -25,7 +48,7 @@ npm start
 - Sending, editing (press ↑ in an empty composer) and deleting messages
 - Threads, emoji reactions, and `@mention` autocomplete
 - Formatting: `*bold*`, `_italic_`, `~strike~`, `` `code` ``, ```` ```blocks``` ````, and links
-- Search (⌘K), an Activity panel with your mentions, and conversation details
+- Search (⌘K, or Ctrl+K on Windows and Linux), an Activity panel with your mentions, and conversation details
 - Creating channels and starting new DMs
 - Typing indicators and presence
 

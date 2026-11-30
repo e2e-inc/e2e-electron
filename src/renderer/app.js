@@ -1168,6 +1168,7 @@ setInterval(() => {
 
 (async function boot() {
   document.body.classList.add(`platform-${api.platform}`);
+  if (api.platform !== 'darwin') $('.search kbd').textContent = 'Ctrl K';
   try {
     const data = await api.bootstrap();
     state.workspace = data.workspace;
