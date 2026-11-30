@@ -60,8 +60,11 @@ document.addEventListener(
   true,
 );
 
-function presenceDot(u) {
-  return `<span class="presence presence-${esc(u.status)}" title="${esc(u.status)}"></span>`;
+// Pass `decorative` where the status is already written out next to the dot.
+function presenceDot(u, { decorative = false } = {}) {
+  if (decorative) return `<span class="presence presence-${esc(u.status)}" aria-hidden="true"></span>`;
+  const label = { online: 'Active', away: 'Away', offline: 'Offline' }[u.status] ?? u.status;
+  return `<span class="presence presence-${esc(u.status)}" role="img" aria-label="${esc(label)}" title="${esc(label)}"></span>`;
 }
 
 function toast(text, kind = 'error') {
@@ -135,11 +138,13 @@ function renderSidebar() {
 }
 
 function lockIcon() {
-  return '<svg class="icon lock" viewBox="0 0 24 24" aria-label="Private"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>';
+  return '<svg class="icon lock" viewBox="0 0 24 24" role="img" aria-label="Private"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>';
 }
 
 function renderMe() {
-  $('#me-button').innerHTML = `${avatar(state.me, 'md')}${presenceDot(state.me)}`;
+  const me = $('#me-button');
+  me.innerHTML = `${avatar(state.me, 'md')}${presenceDot(state.me, { decorative: true })}`;
+  me.setAttribute('aria-label', `Your profile and status: ${state.me.status === 'away' ? 'Away' : 'Active'}`);
   $('#workspace-name').textContent = state.workspace.name;
   $('#workspace-badge').textContent = state.workspace.name[0];
 }
@@ -568,7 +573,7 @@ function renderDetails() {
         c.kind === 'channel'
           ? `<div class="details-card"><h3>Topic</h3><p>${esc(c.topic || 'No topic yet')}</p></div>
              <div class="details-card"><h3>Visibility</h3><p>${c.isPrivate ? 'Private channel' : 'Public channel'}</p></div>`
-          : `<div class="profile">${avatar(user(c.userId), 'xl')}<h3>${esc(user(c.userId).name)}</h3><p>${esc(user(c.userId).title ?? '')}</p><p class="profile-status">${presenceDot(user(c.userId))}${esc(user(c.userId).status)}</p></div>`
+          : `<div class="profile">${avatar(user(c.userId), 'xl')}<h3>${esc(user(c.userId).name)}</h3><p>${esc(user(c.userId).title ?? '')}</p><p class="profile-status">${presenceDot(user(c.userId), { decorative: true })}${esc(user(c.userId).status)}</p></div>`
       }
       <h3 class="details-heading">Members · ${members.length}</h3>
       <ul class="member-list">
@@ -623,7 +628,7 @@ function openProfileMenu(anchor) {
   const pop = $('#popover');
   const away = state.me.status === 'away';
   pop.innerHTML = `<div class="menu" role="menu">
-    <div class="menu-profile">${avatar(state.me, 'lg')}<div><strong>${esc(state.me.name)}</strong><small>${presenceDot(state.me)}${away ? 'Away' : 'Active'}</small></div></div>
+    <div class="menu-profile">${avatar(state.me, 'lg')}<div><strong>${esc(state.me.name)}</strong><small>${presenceDot(state.me, { decorative: true })}${away ? 'Away' : 'Active'}</small></div></div>
     <button role="menuitem" data-status="${away ? 'online' : 'away'}">Set yourself as <strong>${away ? 'active' : 'away'}</strong></button>
     <div class="menu-section">
       <span id="theme-label">Theme</span>

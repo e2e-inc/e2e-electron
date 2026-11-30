@@ -24,8 +24,20 @@ The end-to-end tests use [e2e](https://e2e.com) with the [Electron engine](https
 npx e2e run
 ```
 
-- `tests/slack.e2e.ts` uses locators only, so it needs no model.
-- `tests/agent.e2e.ts` uses an agent step. It runs when `AI_GATEWAY_API_KEY` is set, and is skipped otherwise.
+`tests/slack.e2e.ts` uses locators only, so it needs no model. The other files are agentic tests: an agent drives each feature from a plain-language goal, and locator assertions check the outcome. They run when `AI_GATEWAY_API_KEY` is set, and are skipped otherwise.
+
+| File | Covers |
+| --- | --- |
+| `tests/messages.e2e.ts` | Sending a message to another channel, editing and deleting your own message |
+| `tests/threads.e2e.ts` | Replying in a thread |
+| `tests/reactions.e2e.ts` | Reacting with an emoji from the picker |
+| `tests/channels.e2e.ts` | Creating a private channel, and the error for a name that's taken |
+| `tests/direct-messages.e2e.ts` | Messaging Ada, and starting a conversation with a new coworker |
+| `tests/search.e2e.ts` | Finding messages, and opening a result in its channel |
+| `tests/mentions.e2e.ts` | Mentioning a coworker, and your mentions in Activity |
+| `tests/profile.e2e.ts` | Setting yourself as away, and switching the theme |
+
+The agent's context in `e2e.config.ts` tells it what the app calls things. A full run with the model costs about $0.03. After a passing run, e2e replays the recorded steps from `.e2e/cache/` without calling the model, except the mention step, whose typing it redoes each time.
 
 The config turns off the simulated activity (see below), so every run sees the same screens.
 
