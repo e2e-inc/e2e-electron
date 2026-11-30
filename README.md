@@ -45,9 +45,29 @@ Electron support in e2e is experimental, so `@e2e-dev/electron` is pinned to an 
 
 ### On Windows
 
-You need Node.js 22.22 or newer. On a clean Windows install, also install the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) for your CPU (x64 or ARM64). The `electron` package needs it to unpack its binary. Without it, `npm start` and `npx e2e run` fail with `Cannot find native binding`.
+You need Node.js 22.22.3 or newer. On a clean Windows install, also install the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) for your CPU (x64 or ARM64). The `electron` package needs it to unpack its binary. Without it, `npm start` and `npx e2e run` fail with `Cannot find native binding`.
 
 In PowerShell, if running scripts is disabled, use `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
+
+### On Linux
+
+You need Node.js 22.22.3 or newer. The `nodejs` package in Ubuntu 26.04 is older, so install Node.js from [nodejs.org](https://nodejs.org/en/download) instead. Run the app and the tests from a terminal in your desktop session (Wayland or X11), so the window has a display.
+
+On Ubuntu 24.04 and newer, `npm start` crashes with `The SUID sandbox helper binary was found, but is not configured correctly`. Ubuntu's AppArmor blocks the user namespaces that Chromium's sandbox needs. Allow them for the Electron binary in this project once, from the project directory, with the sandbox still on:
+
+```sh
+sudo tee /etc/apparmor.d/e2e-electron > /dev/null <<EOF
+abi <abi/4.0>,
+include <tunables/global>
+
+profile e2e-electron $PWD/node_modules/electron/dist/electron flags=(unconfined) {
+  userns,
+}
+EOF
+sudo apparmor_parser -r /etc/apparmor.d/e2e-electron
+```
+
+`npx e2e run` doesn't need this, because the Electron engine starts the app with `--no-sandbox` on Linux.
 
 ## What's inside
 
