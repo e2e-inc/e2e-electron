@@ -29,6 +29,7 @@ const state = {
   drafts: new Map(),
   collapsed: new Set(),
   rail: 'home',
+  theme: 'system',
   highlightId: null,
 };
 
@@ -326,7 +327,7 @@ function mountComposer(container, { id, placeholder, draftKey, onSend }) {
     if (!match) return closeMenu();
     const q = match[2].toLowerCase();
     const options = [...state.users.values()]
-      .filter((u) => u.handle.includes(q) || u.name.toLowerCase().includes(q))
+      .filter((u) => u.handle.startsWith(q) || u.name.toLowerCase().split(/\s+/).some((part) => part.startsWith(q)))
       .slice(0, 6);
     if (!options.length) return closeMenu();
     mention = { start: before.length - q.length - 1, end: input.selectionStart, options, index: 0 };
@@ -624,8 +625,29 @@ function openProfileMenu(anchor) {
   pop.innerHTML = `<div class="menu" role="menu">
     <div class="menu-profile">${avatar(state.me, 'lg')}<div><strong>${esc(state.me.name)}</strong><small>${presenceDot(state.me)}${away ? 'Away' : 'Active'}</small></div></div>
     <button role="menuitem" data-status="${away ? 'online' : 'away'}">Set yourself as <strong>${away ? 'active' : 'away'}</strong></button>
+    <div class="menu-section">
+      <span id="theme-label">Theme</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
+        ${['system', 'light', 'dark']
+          .map(
+            (t) =>
+              `<button role="radio" data-theme="${t}" aria-checked="${state.theme === t}"${state.theme === t ? ' class="active"' : ''}>${t[0].toUpperCase()}${t.slice(1)}</button>`,
+          )
+          .join('')}
+      </div>
+    </div>
   </div>`;
   pop.onclick = async (e) => {
+    const themeButton = e.target.closest('[data-theme]');
+    if (themeButton) {
+      state.theme = await api.setTheme(themeButton.dataset.theme);
+      for (const b of pop.querySelectorAll('[data-theme]')) {
+        const on = b.dataset.theme === state.theme;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', String(on));
+      }
+      return;
+    }
     const b = e.target.closest('[data-status]');
     if (!b) return;
     closePopover();
@@ -660,7 +682,7 @@ function openCreateChannel() {
       <header><h2>Create a channel</h2><button type="button" class="icon-button" data-action="close-modal" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></header>
       <p class="muted">Channels are where conversations happen around a topic.</p>
       <label>Name<div class="input-prefix"><span>#</span><input name="name" placeholder="e.g. plan-budget" maxlength="80" autocomplete="off" required /></div></label>
-      <label>Topic <span class="muted">(optional)</span><input name="topic" placeholder="What is this channel about?" maxlength="250" autocomplete="off" /></label>
+      <label><span>Topic <span class="muted">(optional)</span></span><input name="topic" placeholder="What is this channel about?" maxlength="250" autocomplete="off" /></label>
       <label class="toggle"><input type="checkbox" name="private" /><span class="switch"></span><span>Make private<small>Only invited people can view this channel.</small></span></label>
       <p class="form-error" role="alert"></p>
       <footer><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="submit" class="btn btn-primary">Create</button></footer>
@@ -1175,6 +1197,7 @@ setInterval(() => {
     state.me = data.me;
     for (const u of data.users) state.users.set(u.id, u);
     state.channels = data.channels;
+    state.theme = await api.getTheme();
     renderMe();
     api.onEvent(handleBackendEvent);
     await openChannel('c_general');

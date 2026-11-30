@@ -1,4 +1,5 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MockBackend } from './mock-backend.js';
@@ -20,6 +21,38 @@ ipcMain.handle('api', async (_event, method, args) => {
   }
 });
 
+// The theme is 'system', 'light' or 'dark'. SLACK_THEME overrides the saved choice, e.g. in tests.
+const THEMES = ['system', 'light', 'dark'];
+const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
+
+function loadTheme() {
+  if (THEMES.includes(process.env.SLACK_THEME)) return process.env.SLACK_THEME;
+  try {
+    const { theme } = JSON.parse(readFileSync(settingsFile(), 'utf8'));
+    if (THEMES.includes(theme)) return theme;
+  } catch {
+    // No saved settings yet.
+  }
+  return 'system';
+}
+
+ipcMain.handle('theme:get', () => nativeTheme.themeSource);
+ipcMain.handle('theme:set', (_event, theme) => {
+  if (!THEMES.includes(theme)) return nativeTheme.themeSource;
+  nativeTheme.themeSource = theme;
+  try {
+    writeFileSync(settingsFile(), JSON.stringify({ theme }));
+  } catch {
+    // Not being able to save the choice shouldn't break switching.
+  }
+  return theme;
+});
+
+nativeTheme.on('updated', () => {
+  const color = nativeTheme.shouldUseDarkColors ? '#000000' : '#ffffff';
+  for (const win of BrowserWindow.getAllWindows()) win.setBackgroundColor(color);
+});
+
 backend.on('event', (event) => {
   for (const win of BrowserWindow.getAllWindows()) win.webContents.send('backend-event', event);
 });
@@ -31,7 +64,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 560,
     title: 'Slack Clone',
-    backgroundColor: '#000000',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#000000' : '#ffffff',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 16, y: 16 },
     show: false,
@@ -56,6 +89,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  nativeTheme.themeSource = loadTheme();
   backend.start();
   createWindow();
   app.on('activate', () => {

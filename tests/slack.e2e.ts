@@ -39,4 +39,15 @@ describe('slack clone', () => {
     await expect(screen.getByTestId('channel-title')).toHaveText('#release-notes');
     await expect(screen.getByTestId('sidebar-release-notes')).toBeVisible();
   });
+
+  test('switches to the light theme from the profile menu', async ({ app, screen }) => {
+    await app.open();
+    await screen.getByRole('button', 'Your profile and status').tap();
+    await expect(screen.getByRole('radio', 'System')).toBeChecked();
+
+    await screen.getByRole('radio', 'Light').tap();
+
+    await expect(screen.getByRole('radio', 'Light')).toBeChecked();
+    await expect(screen.getByRole('radio', 'System')).not.toBeChecked();
+  });
 });

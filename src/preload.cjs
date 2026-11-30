@@ -20,6 +20,8 @@ contextBridge.exposeInMainWorld('api', {
   openDm: (userId) => call('openDm', userId),
   search: (query) => call('search', query),
   setStatus: (status) => call('setStatus', status),
+  getTheme: () => ipcRenderer.invoke('theme:get'),
+  setTheme: (theme) => ipcRenderer.invoke('theme:set', theme),
   onEvent: (listener) => {
     const handler = (_event, payload) => listener(payload);
     ipcRenderer.on('backend-event', handler);

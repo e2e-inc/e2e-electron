@@ -2,7 +2,10 @@
 
 A Slack clone built with Electron. There is no real server: the backend is mocked in the main process and the UI talks to it over IPC.
 
-![The #engineering channel with a thread open on Ada's message about Electron support](docs/screenshot.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshot-light.png">
+  <img src="docs/screenshot.png" alt="The #engineering channel with a thread open on Ada's message about Electron support">
+</picture>
 
 ## Run it
 
@@ -36,7 +39,7 @@ In PowerShell, if running scripts is disabled, use `npm.cmd` and `npx.cmd` inste
 
 ## What's inside
 
-- `src/main/main.js`: creates the window and connects the mock backend to IPC.
+- `src/main/main.js`: creates the window, connects the mock backend to IPC, and saves the theme choice.
 - `src/main/mock-backend.js`: the in-memory backend. It holds the users, channels and messages, and simulates replies, typing, presence changes and new messages.
 - `src/preload.cjs`: exposes the backend to the page as `window.api`.
 - `src/renderer/`: the UI, written in plain HTML, CSS and JavaScript.
@@ -51,16 +54,18 @@ In PowerShell, if running scripts is disabled, use `npm.cmd` and `npx.cmd` inste
 - Search (⌘K, or Ctrl+K on Windows and Linux), an Activity panel with your mentions, and conversation details
 - Creating channels and starting new DMs
 - Typing indicators and presence
+- Light and dark themes. The app follows your system setting; switch it from your profile menu (bottom left)
 
-## Simulated activity
+## Environment variables
 
-Coworkers reply to your messages, and new messages show up in other channels now and then. To keep runs predictable, for example in tests, turn this off with environment variables:
+Coworkers reply to your messages, and new messages show up in other channels now and then. To keep runs predictable, for example in tests, turn this off and pin the theme with environment variables:
 
-| Variable                 | Effect                                       |
-| ------------------------ | -------------------------------------------- |
-| `SLACK_MOCK_AUTOREPLY=0` | Coworkers don't reply to your messages        |
-| `SLACK_MOCK_AMBIENT=0`   | No new messages or presence changes over time |
-| `SLACK_MOCK_LATENCY=0`   | No simulated network delay (default: 120 ms)  |
+| Variable                 | Effect                                                     |
+| ------------------------ | ---------------------------------------------------------- |
+| `SLACK_MOCK_AUTOREPLY=0` | Coworkers don't reply to your messages                      |
+| `SLACK_MOCK_AMBIENT=0`   | No new messages or presence changes over time               |
+| `SLACK_MOCK_LATENCY=0`   | No simulated network delay (default: 120 ms)                |
+| `SLACK_THEME=light`      | Start in `light`, `dark` or `system` theme, ignoring the saved choice |
 
 The app starts with the same seed data each time.
 
