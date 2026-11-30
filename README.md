@@ -2,6 +2,8 @@
 
 A Slack clone built with Electron. There is no real server: the backend is mocked in the main process and the UI talks to it over IPC.
 
+![The #engineering channel with a thread open on Ada's message about Electron support](docs/screenshot.png)
+
 ## Run it
 
 ```sh
