@@ -13,9 +13,9 @@
   "devDependencies": {
     "@e2e-dev/core": "^0.26.1",
     "@e2e-dev/electron": "^0.1.1",
-    "ai": "^7.0.0",
+    "ai": "^7.1.4",
     "e2e": "^0.26.1",
-    "electron": "^45.5.0",
-    "zod": "^4.1.8"
+    "electron": "^45.7.0",
+    "zod": "^4.6.7"
   }
 }
